@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Redirecting to Event...</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+      background-color: #f9fafb;
+      color: #111827;
+    }
+    .box {
+      max-width: 400px;
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .btn {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 12px 24px;
+      background-color: #2563eb;
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    .hint {
+      font-size: 13px;
+      color: #6b7280;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="box">
+    <h3>Opening Event Registration...</h3>
+    <p>If the page doesn't open automatically in your browser, tap the button below:</p>
+    <a id="fallback-btn" class="btn" href="#">Proceed to Ecolint Connect and log in to register for the Circa '79 2027 reunion</a>
+    <p class="hint" id="ios-hint" style="display:none;">
+      On iPhone? Tap the <strong>Safari icon</strong> in the bottom corner if prompted.
+    </p>
+  </div>
+
+  <script>
+    const targetUrl = "https://connect.ecolint.ch/networks/events/10753";
+    document.getElementById("fallback-btn").href = targetUrl;
+
+    const ua = navigator.userAgent || navigator.vendor || window.opera;
+    const isInApp = /WhatsApp|FBAN|FBAV|Instagram|LinkedInApp/i.test(ua);
+    const isAndroid = /Android/i.test(ua);
+    const isIOS = /iPhone|iPad|iPod/i.test(ua);
+
+    if (isInApp && isAndroid) {
+      // Force open in Chrome on Android
+      const cleanUrl = targetUrl.replace(/^https?:\/\//, "");
+      window.location.href = `intent://${cleanUrl}#Intent;scheme=https;package=com.android.chrome;end;`;
+    } else if (isInApp && isIOS) {
+      // Attempt to force open in Safari on iOS (supported on iOS 15+)
+      document.getElementById("ios-hint").style.display = "block";
+      const safariUrl = targetUrl.replace(/^https:\/\//, "x-safari-https://");
+      window.location.href = safariUrl;
+    } else {
+      // Standard browser or desktop: redirect immediately
+      window.location.replace(targetUrl);
+    }
+  </script>
+
+</body>
+</html>
